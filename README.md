@@ -4,9 +4,9 @@ Mobile-first public roster, auction-budget dashboard, and local keeper / player-
 
 ## Delivery status and activation
 
-- The original GitHub Pages site at `regularhumanbartender/YMFFL` is already live. Its owner manually published real 2026 data (12 teams, 292 players, no recorded trades at that export). This Foundry repository is **not automatically connected to GitHub** and does not contain that newer public JSON.
+- The owner reports that the GitHub Pages site at `regularhumanbartender/YMFFL` now has **both real cycles, 2025–26 and 2026–27**, and that the previous security patch was tested, audited with zero findings on the Mac, and pushed. This is owner-reported status, not an independent GitHub inspection. This Foundry repository is **not automatically connected to GitHub** and does not contain those newer real publications.
 - This repository's checked-in publication remains the original **clearly labeled 2026 demo**. Its new manifest lists only that available cycle. The fictional 2027 fixture is test-only, **not published**. No real 2027 data has been fabricated or exported here.
-- Multi-year source, exporter, and workflow changes must be transferred to GitHub after review/Foundry deployment. **Never overwrite the live real snapshot with this repository's demo data.** Follow the transfer steps below.
+- The **Players browser is a code-only patch** to the existing site. After review/merge, use its seven-file allowlist below; no fresh export or token is needed. Preserve the already-deployed actual data and patched dependency files. **Never overwrite real publications with this repository's demo data.**
 - Daily refresh still requires separate read-only service credentials and explicit enablement. The frontend's public OAuth client ID is not a backend-service credential. Never put secrets in the browser.
 
 ## Cycle semantics
@@ -19,6 +19,16 @@ Mobile-first public roster, auction-budget dashboard, and local keeper / player-
 Existing 2026 data is **not relabeled as 2027**. The backend has no separate stats-year property; publication derives it as keeper year minus one. The dropdown lists only cycles actually present in the published manifest and defaults to the newest. It is usable with a single cycle. Demo entries carry a Demo suffix and the preview warning remains visible.
 
 Selecting a cycle loads its own immutable snapshot. Team, filters, tabs, and simulation mode reset; the selected baseline starts read-only. Returning to the simulator restores only that cycle's scenario for that **exact snapshot ID**. No keeper decisions or trades migrate between years or changed baselines.
+
+## Players browser
+
+**Players** searches the entire selected cycle, independently of the team chosen in Roster. Name search ignores case, diacritics and common punctuation; its terms combine with current team, position, elite, keeper selection, contract-price-lock and eligibility filters using AND. Clear restores all filters and the default points sort. Results sort by fantasy points descending, name, eligible keeper cost ascending or positive position rank, with deterministic name/ID ties and 25/50-row pages. Missing points, unranked (including rank zero) and ineligible costs sort last in their respective numeric sorts. No position rank means no ranking-based elite; elite uses only the snapshot's QB/RB/WR/TE cutoffs, never Yahoo ECR or a contract/cost inference.
+
+Player names open a native details dialog with actual published values, explicit missing-field labels, Close/Escape, keyboard focus wrapping/restoration and a search-field fallback if a keeper toggle removes the opening row. “View current team roster” selects that player's effective team. Published mode is read-only. What-if keeper toggles use the same guarded, eligible-only callback and existing v2 plan as Roster, League budgets and Trade lab. Simulated player trades drive current-team filters and details; Published restores source ownership. Prices, contract text, eligibility and published keeper flags are never edited here; real edits remain in Workshop. Cycle/exact-baseline isolation, reload and reset retain the existing storage model. Player filters, pages and details are view state only, not saved plans.
+
+Desktop results have a named, keyboard-scrollable overflow region; mobile results become labeled cards. All five tabs fit at 320px without body overflow. The single `jsx-a11y/no-noninteractive-tabindex` exception is scoped to that region's `tabIndex` and documented inline so keyboard users can scroll it; no audit or other accessibility rules are disabled.
+
+Validated for this patch: root build/lint/typecheck/publisher typecheck, **212 root unit tests** (including **39 new helper tests**), **165 standalone unit tests**, the `/YMFFL/` standalone production build, and **57 Playwright cases** (all prior 33 plus 24 new across desktop, mobile and 320px). Browser cases cover combined filters/clear, a validated in-memory 292-player pagination fixture, React StrictMode modal keyboard focus, hidden-opener fallback, shared keeper/budget changes, traded ownership, read-only Published, v2 reload/year/exact-baseline/reset, and no external or mutation requests. Checked-in source JSON is unchanged.
 
 ## Layout
 
@@ -131,9 +141,34 @@ The helper defaults to this repository's configured HTTPS enrollment and ontolog
 
 ## Transfer to the existing GitHub repository — preserve real data
 
-### Safe Mac source-archive method (code only)
+### Players patch — Mac CODE_ONLY_ALLOWLIST
 
-**This player-trade feature is not live on GitHub.** No actual exports, Main writes, tokens, GitHub credentials, pushes or releases were performed for this frontend task. After source review/merge, a code-only deployment can keep the existing real 2026 singleton; real 2027 becomes available only after an actual all-cycle export following Main deployment/indexing.
+This update needs **only these eight files**, keeping their paths. No API, export, token, publisher, workflow, schema, storage migration or dependency update is needed:
+
+```text
+website/src/App.tsx
+website/src/PlayersPage.tsx
+website/src/players.ts
+website/src/players.test.ts
+website/src/modulePaths.test.ts
+website/src/style.css
+e2e/players.e2e.ts
+README.md
+```
+
+After review/merge, verify the reviewed commit in the updated Foundry clone with `git log -n 3 --oneline` and inspect `git status --short`. In the Mac GitHub clone, preserve/review any uncommitted work; back up the **whole real `website/public/data/` directory and current security-patched manifests/lockfiles outside the checkout** before copying. Copy only the allowlisted files (or archive those exact paths from the reviewed commit). Do not re-extract an old full-source archive or overwrite directories wholesale.
+
+Leave `website/public/data/` (both real cycle files, manifest, alias and immutable history), `package.json`, `package-lock.json`, `website/package.json`, `website/package-lock.json`, `.env*`, credentials and all other files untouched. Do not regenerate demos or repeat the exports. With the copied code, run the existing standalone tests and `/YMFFL/` production build, then review `git diff --check`, `git status --short` and `git diff -- website/public/data/ package.json package-lock.json website/package.json website/package-lock.json` (the latter must show no patch-induced changes). If anything unexpected changes, stop and inspect without reset/clean or forced audit fixes. Stage only the allowlist, then use your normal reviewed commit/push and Pages workflow. Foundry merge does not deploy GitHub Pages.
+
+#### Repair an already-copied Mac Players patch
+
+The component is deliberately named **`PlayersPage.tsx`**, not `Players.tsx`: extensionless TypeScript imports can select the helper `players.ts` first on case-insensitive Mac/Windows filesystems. The module-path regression test catches this naming collision even on Linux CI. Keep casing checks enabled; do not change TypeScript strictness or install packages to suppress the error.
+
+If the earlier seven-file patch was copied locally but has not built/been pushed, retain all other pending code and real data. After pulling the reviewed portability fix in the Foundry clone, move the GitHub copy's old `website/src/Players.tsx` to `website/src/PlayersPage.tsx` (stop and compare if the destination already exists). Then copy the corrected `website/src/App.tsx`, new `website/src/modulePaths.test.ts` and README into their corresponding GitHub paths. The component body is unchanged; no data export or dependency reinstall is needed. Run standalone tests and `/YMFFL/` build, then inspect/stage the reviewed patch and existing intended Players changes together. Do not reset/clean the working tree, overwrite data or weaken casing checks.
+
+### Generic full-source archive reference — not needed for the Players patch
+
+The instructions below apply to an initial deployment or deliberate full-source transfer, not this eight-file patch. No exports, Main writes, GitHub access, pushes or releases were performed for the Players task. The owner reports both real cycles are already live; do not export or replace their data just to add Players. A deployment lacking a manifest can still use the existing singleton fallback.
 
 In the reviewed, updated Foundry clone, inspect `git status --short` and `git log -n 3 --oneline` first. Verify the intended reviewed commit; stop and preserve unrelated work. Make an allowlisted archive, deliberately excluding **all `website/public/data/`**, `.git/`, `.env*`, credentials, dependencies and builds. Do not copy the entire Foundry source ZIP over the GitHub checkout.
 
@@ -222,9 +257,9 @@ Both root and standalone `website/` manifests pin **Zod 4.6.7** and **Vitest 5.1
 
 The Zod 4 change explicitly declares string keys and boolean values for keeper records. Snapshot schema v1, pricing rules and strict local-plan v2 envelopes/keys remain unchanged; there is no new data or storage migration. The standalone site explicitly declares/enables Node types for its existing `node:fs` publication test rather than relying on Vitest's former ambient type references. Twenty added validation regressions supplement all existing tests. Verified: root build/lint/typecheck/publisher typecheck and **173 unit tests**, standalone **126 unit tests** and `/YMFFL/` production build, plus all **33 Playwright cases** across desktop, mobile and 320px mobile.
 
-**Audit status is unverified, not zero vulnerabilities:** this workspace's public npm audit request failed with `getaddrinfo ENOTFOUND registry.npmjs.org`; the Foundry registry proxy's advisory endpoint returned HTTP 404. Resolved package inspection found no Zod 3 in either lockfile/installed dependency tree, including root transitive dependencies, but that is not a complete advisory scan or a guarantee about private SDK packages. Re-run `npm audit` on the Mac before a manual GitHub push. Installation warned about an unapproved `esbuild@0.28.2` postinstall; builds passed without approving it. Review any future install-script prompt for its exact package/version; do not globally approve scripts or disable security checks. Production builds also emit harmless upstream Zod comment-annotation warnings; no rules or scanners were suppressed.
+**Historical workspace audit limitation:** the original security-patch workspace's public npm audit request failed with `getaddrinfo ENOTFOUND registry.npmjs.org`; the Foundry registry proxy's advisory endpoint returned HTTP 404. Resolved package inspection found no Zod 3 in either lockfile/installed dependency tree, including root transitive dependencies, but that is not a complete advisory scan or a guarantee about private SDK packages. Re-run `npm audit` on the Mac before a manual GitHub push. Installation warned about an unapproved `esbuild@0.28.2` postinstall; builds passed without approving it. Review any future install-script prompt for its exact package/version; do not globally approve scripts or disable security checks. Production builds also emit harmless upstream Zod comment-annotation warnings; no rules or scanners were suppressed.
 
-If the reviewed player-trade source and both real cycles are **already copied into the GitHub checkout**, preserve that uncommitted work and copy **only these eight patch files** from the reviewed/merged source, maintaining their paths:
+The owner subsequently reported successful Mac tests, zero audit findings and a push of that security patch; this was not independently checked here. **The eight-file list below is historical security-patch guidance, not the Players allowlist; do not repeat it or replace current lockfiles for this feature.** If that older security patch still needs applying to a separate checkout, its reviewed file list is:
 
 ```text
 package.json
@@ -251,9 +286,9 @@ git diff -- website/public/data/
 
 An audit failure, new advisory or install failure needs review before pushing; do not use `npm audit fix --force`. Check that the data diff is still the intended previously exported real publication, not demo replacements. Review/stage source and the real publication deliberately; do not reset/clean the checkout or use a blanket copy/commit to discard existing work. Root installation remains separate and still runs `osdk branch sync`; the standalone browser never imports Foundry auth/SDK or gains a write API.
 
-### Activation checklist
+### Generic initial-deployment / future-cycle activation checklist
 
-Nothing in this task pushes to GitHub or replaces the owner's live JSON.
+Not required for the Players code-only patch. Both real cycles are owner-reported live already. Nothing in this task pushes to GitHub or replaces the owner's live JSON.
 
 1. After review/Foundry merge, update the local Foundry clone to the reviewed source. Separately update the local `regularhumanbartender/YMFFL` clone's default branch. Back up its entire `website/public/data/` outside the checkout before copying anything.
 2. Transfer the reviewed frontend/publisher source and workflow changes: `website/src/`, `scripts/`, `e2e/`, `.github/workflows/pages.yml`, `README.md`, `playwright.config.ts`, and any required root package/config files (`package.json`, `package-lock.json`, `.npmrc`, `.gitignore`, `eslint.config.mjs`). Preserve the independent `website/package.json`, `website/package-lock.json`, Vite/TS configuration and static non-data assets from the reviewed source. **Exclude `website/public/data/` on this code-only copy**, along with node_modules, build output and environment/credential files. Do not regenerate demo data.

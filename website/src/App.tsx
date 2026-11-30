@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import Players from "./PlayersPage";
 import TradeLab from "./TradeLab";
 import { type Catalog, cycleLabel, loadCatalog, loadCycle } from "./catalog";
 import {
@@ -151,6 +152,21 @@ function LeagueApp({ snapshot: s }: { snapshot: Snapshot }) {
       );
     }
   };
+  // One guarded keeper path for Roster and Players; all views share scenarioV2 persistence.
+  const toggleKeeper = (playerId: string) => {
+    const p = s.players.find((player) => player.playerId === playerId);
+    if (!simulation || !p?.keeperEligible) {
+      return;
+    }
+    const kept = isKept(p, scenario);
+    const keepers = { ...scenario.keepers };
+    if (!kept === p.isKeeper) {
+      delete keepers[p.playerId];
+    } else {
+      keepers[p.playerId] = !kept;
+    }
+    save({ ...scenario, keepers });
+  };
   const reset = () => {
     if (
       changed > 0 &&
@@ -264,7 +280,7 @@ function LeagueApp({ snapshot: s }: { snapshot: Snapshot }) {
         </p>
       )}
       <nav className="tabs" aria-label="Main navigation">
-        {["Roster", "League budgets", "Trade lab", "Rules"].map((name, i) => (
+        {["Roster", "Players", "League budgets", "Trade lab", "Rules"].map((name, i) => (
           <button
             key={name}
             className={tab === name ? "active" : ""}
@@ -272,7 +288,7 @@ function LeagueApp({ snapshot: s }: { snapshot: Snapshot }) {
             onClick={() => setTab(name)}
           >
             <span className="tab-icon" aria-hidden="true">
-              {["▦", "◫", "⇄", "☷"][i]}
+              {["▦", "♙", "◫", "⇄", "☷"][i]}
             </span>
             {name}
           </button>
@@ -444,15 +460,7 @@ function LeagueApp({ snapshot: s }: { snapshot: Snapshot }) {
                             ? p.eligibilityNote
                             : "Changes only your local scenario"
                       }
-                      onClick={() => {
-                        const keepers = { ...scenario.keepers };
-                        if (!kept === p.isKeeper) {
-                          delete keepers[p.playerId];
-                        } else {
-                          keepers[p.playerId] = !kept;
-                        }
-                        save({ ...scenario, keepers });
-                      }}
+                      onClick={() => toggleKeeper(p.playerId)}
                     >
                       <span />
                     </button>
@@ -462,6 +470,18 @@ function LeagueApp({ snapshot: s }: { snapshot: Snapshot }) {
             </div>
           </section>
         </>
+      )}
+      {tab === "Players" && (
+        <Players
+          snapshot={s}
+          active={active}
+          simulation={simulation}
+          toggleKeeper={toggleKeeper}
+          viewRoster={(id) => {
+            setTeamId(id);
+            setTab("Roster");
+          }}
+        />
       )}
       {tab === "League budgets" && (
         <>
