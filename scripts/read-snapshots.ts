@@ -126,7 +126,7 @@ export async function readSnapshots(
           "fantasyPoints",
         ],
       })) {
-      if (players.length >= 1000) {
+      if (players.length >= 6000) {
         throw new Error("Player count exceeds planning limit.");
       }
       players.push({

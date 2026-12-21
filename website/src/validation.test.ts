@@ -55,7 +55,7 @@ describe("Zod 4 validation compatibility", () => {
 
   it("rejects oversized constrained snapshot and catalog collections", () => {
     const s = snapshot();
-    const oversized = snapshotSchema.safeParse({ ...s, players: Array(1001).fill(s.players[0]) });
+    const oversized = snapshotSchema.safeParse({ ...s, players: Array(6001).fill(s.players[0]) });
     expect(oversized.success).toBe(false);
     if (!oversized.success) {
       expect(oversized.error.issues).toContainEqual(
@@ -85,7 +85,7 @@ describe("Zod 4 validation compatibility", () => {
     expect(scenarioTradeSchema.safeParse(trade).success).toBe(true);
     expect(scenarioTradeSchema.safeParse({ ...trade, extra: true }).success).toBe(false);
     expect(
-      scenarioTradeSchema.safeParse({ ...trade, fromPlayerIds: Array(1001).fill("demo-0-0") })
+      scenarioTradeSchema.safeParse({ ...trade, fromPlayerIds: Array(6001).fill("demo-0-0") })
         .success,
     ).toBe(false);
   });

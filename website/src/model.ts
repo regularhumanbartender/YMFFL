@@ -67,7 +67,7 @@ export const snapshotSchema = z
     source: z.enum(["foundry", "demo"]),
     league: leagueSchema,
     teams: z.array(teamSchema).min(2).max(100),
-    players: z.array(playerSchema).min(1).max(1000),
+    players: z.array(playerSchema).min(1).max(6000),
     trades: z.array(recordedTradeSchema),
   })
   .superRefine((s, ctx) => {
@@ -127,8 +127,8 @@ export const scenarioTradeSchema = z
     id: z.string().min(1),
     fromTeamId: z.string().min(1), // Team A; cash can go in either direction.
     toTeamId: z.string().min(1), // Team B
-    fromPlayerIds: z.array(z.string().min(1)).max(1000),
-    toPlayerIds: z.array(z.string().min(1)).max(1000),
+    fromPlayerIds: z.array(z.string().min(1)).max(6000),
+    toPlayerIds: z.array(z.string().min(1)).max(6000),
     amount: whole,
     cashDirection: z.enum(["fromTo", "toFrom"]),
   })
