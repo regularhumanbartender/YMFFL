@@ -21,6 +21,13 @@ const dollars = (n: number) =>
     currency: "USD",
     maximumFractionDigits: 0,
   }).format(n);
+// Pre-keeper budget = league base + net adjustments (recorded and what-if trades), before keeper spend.
+const preKeeperDetail = (preBudget: number, base: number) => {
+  const net = preBudget - base;
+  return net === 0
+    ? `${dollars(base)} base, no adjustments`
+    : `${dollars(base)} base ${net > 0 ? "+" : "−"} ${dollars(Math.abs(net))} adjustments`;
+};
 const date = (value: string) =>
   new Date(value).toLocaleString(undefined, {
     month: "short",
@@ -323,9 +330,14 @@ function LeagueApp({ snapshot: s }: { snapshot: Snapshot }) {
               detail={
                 simulation
                   ? `${team.remaining - baseline.remaining >= 0 ? "+" : ""}${dollars(team.remaining - baseline.remaining)} vs. published`
-                  : `${dollars(team.preBudget)} before keepers`
+                  : "After keeper costs"
               }
               featured
+            />
+            <Metric
+              label="PRE-KEEPER BUDGET"
+              value={dollars(team.preBudget)}
+              detail={preKeeperDetail(team.preBudget, s.league.baseBudget)}
             />
             <Metric
               label="KEEPER INVESTMENT"
@@ -513,6 +525,10 @@ function LeagueApp({ snapshot: s }: { snapshot: Snapshot }) {
                   />
                 </div>
                 <dl className="team-stats">
+                  <div className="pre-keeper">
+                    <dt>Pre-keeper budget</dt>
+                    <dd>{dollars(t.preBudget)}</dd>
+                  </div>
                   <div>
                     <dt>Roster players</dt>
                     <dd>{t.rosterCount}</dd>

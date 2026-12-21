@@ -347,7 +347,7 @@ main {
 }
 .metrics {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 14px;
 }
 .metric {
@@ -692,6 +692,8 @@ main {
 }
 .team-stats {
   display: flex;
+  flex-wrap: wrap;
+  row-gap: 14px;
   justify-content: space-between;
   padding: 0 20px;
   margin: 18px 0;
@@ -704,6 +706,20 @@ main {
   margin: 6px 0 0;
   font-size: 13px;
   font-weight: 650;
+}
+.team-stats .pre-keeper {
+  flex: 0 0 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.team-stats .pre-keeper dt {
+  font-size: 11px;
+}
+.team-stats .pre-keeper dd {
+  margin: 0;
 }
 .team-card > .text-button {
   margin: 0 20px 12px;
@@ -1469,6 +1485,9 @@ footer > span {
     padding: 17px 15px;
     gap: 10px;
     min-height: 127px;
+  }
+  .metric.featured {
+    grid-column: 1 / -1;
   }
   .metric > strong {
     font-size: 32px;
