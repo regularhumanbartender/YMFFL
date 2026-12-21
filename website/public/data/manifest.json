@@ -7,18 +7,18 @@
       "keeperYear": 2026,
       "statsYear": 2025,
       "label": "2025–26",
-      "snapshotId": "workshop-2026-1797818006339",
+      "snapshotId": "workshop-2026-1797818140904",
       "source": "foundry",
-      "file": "ymffl-2026.000000001a2964dbb430.json"
+      "file": "ymffl-2026.000000001a2964fc8e80.json"
     },
     {
       "leagueId": "ymffl-2027",
       "keeperYear": 2027,
       "statsYear": 2026,
       "label": "2026–27",
-      "snapshotId": "workshop-2027-1797818006339",
+      "snapshotId": "workshop-2027-1797818140904",
       "source": "foundry",
-      "file": "ymffl-2027.000000001a2964dbb431.json"
+      "file": "ymffl-2027.000000001a2964fc8e81.json"
     }
   ]
 }
