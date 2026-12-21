@@ -140,6 +140,10 @@ p {
   font-style: italic;
   transform: rotate(-5deg);
 }
+.brand-logo {
+  display: block;
+  flex-shrink: 0;
+}
 .brand strong {
   display: block;
   font-size: 19px;

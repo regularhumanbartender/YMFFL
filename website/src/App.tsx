@@ -85,7 +85,13 @@ function CatalogApp({ catalog }: { catalog: Catalog }) {
       <header className="site-header">
         <div className="header-inner">
           <div className="brand">
-            <div className="brand-mark">Y</div>
+            <img
+              className="brand-logo"
+              src={`${import.meta.env.BASE_URL}header-logo.png`}
+              alt=""
+              width={72}
+              height={72}
+            />
             <div>
               <strong>YMFFL</strong>
               <span>THE KEEPER LAB</span>
