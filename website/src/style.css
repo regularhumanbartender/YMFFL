@@ -890,6 +890,10 @@ footer > span {
   margin-left: auto;
   font-style: italic;
 }
+.footer-logo {
+  display: block;
+  flex-shrink: 0;
+}
 .state-page {
   min-height: 100vh;
   display: flex;
@@ -1607,6 +1611,9 @@ footer > span {
   }
   footer > span {
     display: none;
+  }
+  .footer-logo {
+    margin-top: 18px;
   }
   .empty-state {
     font-size: 12px;

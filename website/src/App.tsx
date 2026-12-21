@@ -646,6 +646,13 @@ function LeagueApp({ snapshot: s }: { snapshot: Snapshot }) {
         </strong>
         <p>{cycleLabel(s.league.season)} · Read-only snapshots. Unlimited what-ifs.</p>
         <span>Built for the next move.</span>
+        <img
+          className="footer-logo"
+          src={`${import.meta.env.BASE_URL}yahoo-fantasy.svg`}
+          alt="Yahoo Fantasy"
+          width={132}
+          height={18}
+        />
       </footer>
     </main>
   );
