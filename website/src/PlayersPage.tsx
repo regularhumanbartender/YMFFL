@@ -11,6 +11,7 @@ import {
   playerRosterStatus,
   positivePositionRank,
 } from "./players";
+import { downloadPlayersCsv, playersCsvFilename } from "./playersCsv";
 
 const dollars = (n: number) => `$${n.toLocaleString("en-US")}`;
 const points = (n: number | undefined) =>
@@ -183,6 +184,16 @@ export default function Players({
             </strong>
             {results.length > 0 && ` · Showing ${paged.start}–${paged.end}`}
           </p>
+          <button
+            type="button"
+            className="csv-download"
+            disabled={results.length === 0}
+            onClick={() =>
+              downloadPlayersCsv(results, playersCsvFilename(s.league.season, simulation))
+            }
+          >
+            Download as CSV
+          </button>
           <p id="players-rank-help">
             Elite = QB/RB/WR/TE with a positive position rank within this snapshot’s cutoff, not
             Yahoo ECR. Unranked / missing stats sort last; ineligible costs sort last.

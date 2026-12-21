@@ -996,7 +996,9 @@ footer p {
 }
 .players-results {
   display: grid;
-  gap: 5px;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 5px 15px;
   border-top: 1px solid var(--line);
   padding: 15px 23px;
 }
@@ -1005,6 +1007,17 @@ footer p {
 }
 .players-results strong {
   color: var(--ink);
+}
+.players-results .csv-download {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  color: var(--dark-violet);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.players-results .csv-download:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 .players-table-scroll {
   overflow-x: auto;
@@ -1392,7 +1405,13 @@ footer p {
     padding-inline: 8px;
   }
   .players-results {
+    grid-template-columns: 1fr;
     padding: 14px;
+  }
+  .players-results .csv-download {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 7px;
   }
   .players-table {
     min-width: 0;
