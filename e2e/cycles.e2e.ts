@@ -76,7 +76,7 @@ test("a broken cycle fails closed and the selector still lets the visitor return
   await page.goto("./");
   await expect(page.getByRole("heading", { name: "Snapshot unavailable" })).toBeVisible();
   await page.getByLabel("Season / keeper cycle").selectOption("demo-2026");
-  await expect(page.getByRole("heading", { name: "Build your edge." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Make your mother proud." })).toBeVisible();
   await expect(page.getByRole("switch", { name: "Remove Josh Allen" })).toBeDisabled();
 });
 

@@ -94,7 +94,7 @@ function CatalogApp({ catalog }: { catalog: Catalog }) {
             />
             <div>
               <strong>YMFFL</strong>
-              <span>THE KEEPER LAB</span>
+              <span>KEEPER LAB</span>
             </div>
           </div>
           <label className="cycle-picker">
@@ -212,10 +212,10 @@ function LeagueApp({ snapshot: s }: { snapshot: Snapshot }) {
       <section className="hero">
         <div>
           <div className="eyebrow">
-            {cycleLabel(s.league.season)} · YOUR NEXT SEASON STARTS HERE
+            {cycleLabel(s.league.season)} · NEXT SEASON STARTS HERE
           </div>
-          <h1>Build your edge.</h1>
-          <p>Know your budget. Find your keepers. Make the numbers work.</p>
+          <h1>Make your mother proud.</h1>
+          <p>Know your budget. Find your keepers. Figure out your trades.</p>
         </div>
         <div className="snapshot-meta">
           <span className="eyebrow">
@@ -664,7 +664,7 @@ function LeagueApp({ snapshot: s }: { snapshot: Snapshot }) {
       )}
       <footer>
         <strong>
-          YMFFL <span> / </span> THE KEEPER LAB
+          YMFFL <span> / </span> KEEPER LAB
         </strong>
         <p>{cycleLabel(s.league.season)} · Read-only snapshots. Unlimited what-ifs.</p>
         <div className="footer-attribution">

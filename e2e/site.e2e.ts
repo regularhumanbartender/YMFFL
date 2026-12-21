@@ -22,7 +22,7 @@ test("anonymous mobile-friendly snapshot and all navigation views", async ({ pag
     }
   });
   await page.goto("./");
-  await expect(page.getByRole("heading", { name: "Build your edge." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Make your mother proud." })).toBeVisible();
   await expect(page.getByText("Preview data.", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Season / keeper cycle")).toHaveValue("demo-2026");
   await expect(page.getByRole("option", { name: "2025–26 · Demo" })).toHaveCount(1);
