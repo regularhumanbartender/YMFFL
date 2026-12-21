@@ -661,7 +661,6 @@ function LeagueApp({ snapshot: s }: { snapshot: Snapshot }) {
           YMFFL <span> / </span> THE KEEPER LAB
         </strong>
         <p>{cycleLabel(s.league.season)} · Read-only snapshots. Unlimited what-ifs.</p>
-        <span>Built for the next move.</span>
         <div className="footer-attribution">
           <span>Fantasy data provided by Yahoo Fantasy</span>
           <a href="https://sports.yahoo.com/fantasy/" target="_blank" rel="noopener noreferrer">
