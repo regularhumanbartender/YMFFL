@@ -1,5 +1,6 @@
 import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { type Scenario, type Snapshot } from "./model";
+import RosterStatusSelect from "./RosterStatusSelect";
 import {
   type PlayerFilters,
   type PlayerRow,
@@ -7,6 +8,7 @@ import {
   filterAndSortPlayers,
   paginatePlayers,
   playerRows,
+  playerRosterStatus,
   positivePositionRank,
 } from "./players";
 
@@ -38,6 +40,7 @@ export default function Players({
   const [detailsOpen, setDetailsOpen] = useState(false);
   const searchInput = useRef<HTMLInputElement>(null);
   const rows = useMemo(() => playerRows(s, active), [s, active]);
+  const rosteredCount = rows.filter(row => playerRosterStatus(row) === "rostered").length;
   const results = useMemo(() => filterAndSortPlayers(rows, filters), [rows, filters]);
   const paged = paginatePlayers(results, page, pageSize);
   // Select by stable ID from ALL rows, not the page/filter results. A keeper toggle may hide its row.
@@ -60,8 +63,9 @@ export default function Players({
           <div className="eyebrow">THE LEAGUE PLAYER ROOM</div>
           <h2>Every player. One playbook.</h2>
           <p>
-            All teams in {s.league.season - 1}–{String(s.league.season).slice(-2)} ·{" "}
+            All players in {s.league.season - 1}–{String(s.league.season).slice(-2)} ·{" "}
             {simulation ? "Current simulated ownership" : "Published ownership"}
+            {" · "}{rosteredCount} rostered · {rows.length - rosteredCount} free agents
           </p>
         </div>
         <span className="badge">{simulation ? "Scenario" : "Read-only baseline"}</span>
@@ -87,10 +91,11 @@ export default function Players({
               onChange={(e) => update("search", e.target.value)}
             />
           </label>
+          <RosterStatusSelect value={filters.rosterStatus} onChange={(value) => update("rosterStatus", value)} rosteredCount={rosteredCount} freeAgentCount={rows.length - rosteredCount} />
           <label>
             Current team
             <select value={filters.teamId} onChange={(e) => update("teamId", e.target.value)}>
-              <option value="">All teams</option>
+              <option value="">All teams + free agents</option>
               {s.teams.map((t) => (
                 <option key={t.teamId} value={t.teamId}>
                   {t.teamName}
@@ -409,7 +414,7 @@ function PlayerDetails({
     };
   }, [focusFallback]);
   const p = row.player;
-  const publishedTeam = s.teams.find((t) => t.teamId === p.teamId) ?? { teamName: "Unrostered" };
+  const publishedTeam = s.teams.find((t) => t.teamId === p.teamId) ?? { teamName: "Free Agent" };
   return (
     <dialog
       ref={dialog}

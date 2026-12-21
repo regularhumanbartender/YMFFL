@@ -10,7 +10,12 @@ import {
 
 // Display/query helpers only. Never infer pricing or contract policy from a label.
 export type PlayerRow = { player: Player; team: Team; elite: boolean; kept: boolean };
+export type RosterStatus = "rostered" | "free-agent";
+export function playerRosterStatus(row: PlayerRow): RosterStatus {
+  return row.player.yahooRostered === false || !row.team.teamId ? "free-agent" : "rostered";
+}
 export type PlayerFilters = {
+  rosterStatus: RosterStatus[];
   search: string;
   teamId: string;
   position: string;
@@ -21,6 +26,7 @@ export type PlayerFilters = {
   sort: "points" | "name" | "cost" | "rank";
 };
 export const defaultPlayerFilters = (): PlayerFilters => ({
+  rosterStatus: ["rostered", "free-agent"],
   search: "",
   teamId: "",
   position: "",
@@ -59,7 +65,7 @@ export function playerRows(s: Snapshot, scenario: Scenario): PlayerRow[] {
   return s.players.map((player) => ({
     player,
     // Retained Yahoo history has no fantasy team and never spends a team budget.
-    team: teams.get(owners.get(player.playerId)!) ?? { teamId: "", teamName: "Unrostered", budgetAdjustment: 0, keeperSpend: 0, keeperCount: 0, remainingBudget: 0 },
+    team: teams.get(owners.get(player.playerId)!) ?? { teamId: "", teamName: "Free Agent", budgetAdjustment: 0, keeperSpend: 0, keeperCount: 0, remainingBudget: 0 },
     elite: isElitePlayer(player, s.league),
     kept: isKept(player, scenario),
   }));
@@ -78,9 +84,11 @@ const numberOrder = (a: number | undefined, b: number | undefined, descending = 
 export function filterAndSortPlayers(rows: readonly PlayerRow[], f: PlayerFilters): PlayerRow[] {
   const terms = normalizePlayerName(f.search).split(/\s+/).filter(Boolean);
   return rows
-    .filter(({ player: p, team, elite, kept }) => {
+    .filter((row) => {
+      const { player: p, team, elite, kept } = row;
       const name = normalizePlayerName(p.playerName);
       return (
+        f.rosterStatus.includes(playerRosterStatus(row)) &&
         terms.every((term) => name.includes(term)) &&
         (!f.teamId || team.teamId === f.teamId) &&
         (!f.position || p.position === f.position) &&
