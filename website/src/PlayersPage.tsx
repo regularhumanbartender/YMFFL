@@ -357,7 +357,7 @@ function KeeperToggle({
       aria-checked={row.kept}
       aria-label={`${row.kept ? "Remove" : "Keep"} ${p.playerName}`}
       className={`keeper-switch ${row.kept ? "on" : ""}`}
-      disabled={!simulation || !p.keeperEligible}
+      disabled={!simulation || !p.keeperEligible || p.yahooRostered === false}
       title={
         !simulation
           ? "Published decisions are read-only. Switch to What-if to experiment."
@@ -409,7 +409,7 @@ function PlayerDetails({
     };
   }, [focusFallback]);
   const p = row.player;
-  const publishedTeam = s.teams.find((t) => t.teamId === p.teamId)!;
+  const publishedTeam = s.teams.find((t) => t.teamId === p.teamId) ?? { teamName: "Unrostered" };
   return (
     <dialog
       ref={dialog}
@@ -505,7 +505,7 @@ function PlayerDetails({
         </div>
         <div>
           <dt>Keeper eligibility</dt>
-          <dd>{p.keeperEligible ? "Eligible to keep" : "Ineligible to keep"}</dd>
+          <dd>{p.yahooRostered === false ? "Unrostered — cannot be selected as a keeper" : p.keeperEligible ? "Eligible to keep" : "Ineligible to keep"}</dd>
         </div>
         <div>
           <dt>Published eligibility note</dt>
@@ -537,7 +537,7 @@ function PlayerDetails({
             ? "This decision uses the same local plan as Roster, League budgets and Trade lab. Prices and contracts do not change."
             : "Switch to What-if simulator to model an eligible keeper decision."}
       </p>
-      <button className="primary-button" onClick={() => viewRoster(row.team.teamId)}>
+      <button className="primary-button" disabled={!row.team.teamId} onClick={() => viewRoster(row.team.teamId)}>
         View current team roster →
       </button>
     </dialog>

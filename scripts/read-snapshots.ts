@@ -22,6 +22,7 @@ export async function readSnapshots(
         "leagueId",
         "leagueName",
         "season",
+        "pricingPolicyVersion",
         "baseBudget",
         "rosterSize",
         "minimumBid",
@@ -46,6 +47,7 @@ export async function readSnapshots(
       leagueId: l.leagueId,
       leagueName: l.leagueName,
       season: l.season,
+      pricingPolicyVersion: l.pricingPolicyVersion ?? 1,
       baseBudget: l.baseBudget ?? 300,
       rosterSize: l.rosterSize ?? 25,
       minimumBid: l.minimumBid ?? 1,
@@ -107,6 +109,7 @@ export async function readSnapshots(
       .asyncIter({
         $select: [
           "playerId",
+          "yahooRostered",
           "teamId",
           "playerName",
           "position",
@@ -128,7 +131,8 @@ export async function readSnapshots(
       }
       players.push({
         playerId: p.playerId,
-        teamId: p.teamId,
+        teamId: p.yahooRostered === false ? "" : p.teamId,
+        yahooRostered: p.yahooRostered,
         playerName: p.playerName,
         position: p.position ?? "",
         positionRank: p.positionRank,

@@ -155,7 +155,7 @@ function LeagueApp({ snapshot: s }: { snapshot: Snapshot }) {
   // One guarded keeper path for Roster and Players; all views share scenarioV2 persistence.
   const toggleKeeper = (playerId: string) => {
     const p = s.players.find((player) => player.playerId === playerId);
-    if (!simulation || !p?.keeperEligible) {
+    if (!simulation || !p?.keeperEligible || p.yahooRostered === false) {
       return;
     }
     const kept = isKept(p, scenario);
@@ -444,7 +444,7 @@ function LeagueApp({ snapshot: s }: { snapshot: Snapshot }) {
                     </div>
                     <div className="keeper-price">
                       <span className="mobile-label">Keeper </span>
-                      {p.keeperEligible ? dollars(p.keeperCost) : "Ineligible"}
+                      {dollars(p.keeperCost)}
                     </div>
                     <button
                       type="button"

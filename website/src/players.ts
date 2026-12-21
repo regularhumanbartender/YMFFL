@@ -58,7 +58,8 @@ export function playerRows(s: Snapshot, scenario: Scenario): PlayerRow[] {
   const teams = new Map(s.teams.map((t) => [t.teamId, t]));
   return s.players.map((player) => ({
     player,
-    team: teams.get(owners.get(player.playerId)!)!,
+    // Retained Yahoo history has no fantasy team and never spends a team budget.
+    team: teams.get(owners.get(player.playerId)!) ?? { teamId: "", teamName: "Unrostered", budgetAdjustment: 0, keeperSpend: 0, keeperCount: 0, remainingBudget: 0 },
     elite: isElitePlayer(player, s.league),
     kept: isKept(player, scenario),
   }));

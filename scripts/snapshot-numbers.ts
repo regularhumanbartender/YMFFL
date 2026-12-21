@@ -3,6 +3,7 @@
 const numericFields = {
   league: [
     "season",
+    "pricingPolicyVersion",
     "baseBudget",
     "rosterSize",
     "minimumBid",

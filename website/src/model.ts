@@ -4,7 +4,8 @@ const money = z.number().finite().nonnegative();
 const whole = money.int().safe();
 export const playerSchema = z.object({
   playerId: z.string().min(1),
-  teamId: z.string().min(1),
+  teamId: z.string(),
+  yahooRostered: z.boolean().optional(),
   playerName: z.string().min(1),
   position: z.string(),
   positionRank: z.number().int().nonnegative().optional(),
@@ -31,6 +32,7 @@ export const leagueSchema = z.object({
   leagueId: z.string().min(1),
   leagueName: z.string().min(1),
   season: whole.min(2000).max(9999),
+  pricingPolicyVersion: z.union([z.literal(1), z.literal(2)]).optional(),
   baseBudget: whole,
   rosterSize: whole.min(1).max(100),
   minimumBid: whole.min(1),
@@ -82,7 +84,7 @@ export const snapshotSchema = z
       ctx.addIssue({ code: "custom", message: "Duplicate identifiers in snapshot" });
     }
     for (const p of s.players) {
-      if (!teamIds.has(p.teamId) || (p.isKeeper && !p.keeperEligible)) {
+      if ((p.yahooRostered !== false && !teamIds.has(p.teamId)) || (p.isKeeper && !p.keeperEligible)) {
         ctx.addIssue({
           code: "custom",
           message: `Invalid team or keeper eligibility for ${p.playerId}`,
@@ -101,7 +103,7 @@ export const snapshotSchema = z
       }
     }
     for (const t of s.teams) {
-      const keepers = s.players.filter((p) => p.teamId === t.teamId && p.isKeeper);
+      const keepers = s.players.filter((p) => p.yahooRostered !== false && p.teamId === t.teamId && p.isKeeper);
       const spend = keepers.reduce((n, p) => n + p.keeperCost, 0);
       if (
         spend !== t.keeperSpend ||
@@ -159,35 +161,22 @@ export function keeperCost(
   >,
   l: League,
 ): number {
-  if (!p.keeperEligible) {
-    return 0;
-  }
-  if (p.overrideEnabled) {
-    return p.overrideValue;
-  }
-  if (p.underContract) {
-    return p.auctionValue;
-  }
-  if (!["QB", "RB", "WR", "TE"].includes(p.position)) {
-    return Math.max(p.auctionValue + l.defenseIncrease, l.defenseMinimum);
-  }
-  const cutoff = (
-    { QB: l.qbEliteRank, RB: l.rbEliteRank, WR: l.wrEliteRank, TE: l.teEliteRank } as Record<
-      string,
-      number
-    >
-  )[p.position];
+  // Workshop policy 2: displayed cost is independent of eligibility; only contract locks bypass floors.
+  const current = l.pricingPolicyVersion === 2;
+  if (!current && !p.keeperEligible) { return 0; }
+  const offense = ["QB", "RB", "WR", "TE"].includes(p.position);
+  const cutoff = ({ QB: l.qbEliteRank, RB: l.rbEliteRank, WR: l.wrEliteRank, TE: l.teEliteRank } as Record<string, number>)[p.position];
   const elite = p.positionRank !== undefined && p.positionRank > 0 && p.positionRank <= cutoff;
-  return Math.round(
-    Math.max(
-      p.auctionValue * (1 + (elite ? l.eliteIncrease : l.standardIncrease)),
-      p.auctionValue + (elite ? l.elitePremium : l.standardPremium),
-      elite ? l.eliteMinimum : l.standardMinimum,
-    ),
-  );
+  const minimum = offense ? (elite ? l.eliteMinimum : l.standardMinimum) : l.defenseMinimum;
+  if (p.overrideEnabled) { return current && !p.underContract ? Math.max(p.overrideValue, minimum) : p.overrideValue; }
+  if (p.underContract) { return p.auctionValue; }
+  if (!offense) { return Math.max(p.auctionValue + l.defenseIncrease, l.defenseMinimum); }
+  return Math.round(Math.max(p.auctionValue * (1 + (elite ? l.eliteIncrease : l.standardIncrease)),
+    p.auctionValue + (elite ? l.elitePremium : l.standardPremium), minimum));
 }
+
 export function isKept(p: Player, scenario: Scenario): boolean {
-  return scenario.keepers[p.playerId] ?? p.isKeeper;
+  return p.yahooRostered !== false && (scenario.keepers[p.playerId] ?? p.isKeeper);
 }
 // Ownership is replayed in order, independent of today's keeper decisions and affordability.
 // An accepted cash history must survive later keeper toggles that create a deficit.
@@ -198,7 +187,7 @@ export function effectiveOwnership(s: Snapshot, scenario: Scenario): Map<string,
   const teams = new Set(s.teams.map((t) => t.teamId));
   if (
     Object.entries(parsed.keepers).some(
-      ([id, kept]) => !players.has(id) || (kept && !players.get(id)!.keeperEligible),
+      ([id, kept]) => !players.has(id) || (kept && (!players.get(id)!.keeperEligible || players.get(id)!.yahooRostered === false)),
     )
   ) {
     throw new Error("Keeper decisions reference an unknown or ineligible player.");
